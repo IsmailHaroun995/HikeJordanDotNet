@@ -21,6 +21,63 @@ public static class Localizer
     public static string T(string english) =>
         IsArabic && Ar.TryGetValue(english, out var v) ? v : english;
 
+    /// <summary>
+    /// Translate a "{count} {noun}" phrase, picking the plural form the current
+    /// language needs. English has two forms; Arabic has four, so every countable
+    /// noun registers all of them in <see cref="Plurals"/>. A noun that isn't
+    /// registered falls back to "{count} {translated noun}".
+    /// </summary>
+    public static string TCount(string englishNoun, int count)
+    {
+        if (!Plurals.TryGetValue(englishNoun, out var forms))
+            return $"{count} {T(englishNoun)}";
+
+        var form = IsArabic
+            ? ArabicForm(forms, count)
+            : count == 1 ? forms.One : forms.Other;
+
+        return string.Format(CultureInfo.InvariantCulture, form, count);
+    }
+
+    /// <summary>
+    /// Arabic number agreement: 1 takes the singular, 2 the dual, 3-10 the plural,
+    /// and 11 and above go back to the singular noun after the numeral. The rules
+    /// restart inside each hundred (103 behaves like 3), and 0 reads as a plural.
+    /// </summary>
+    private static string ArabicForm(PluralForms f, int count) => (count, count % 100) switch
+    {
+        (1, _) => f.ArOne,
+        (2, _) => f.ArTwo,
+        (_, >= 3 and <= 10) => f.ArFew,
+        (0, _) => f.ArFew,
+        _ => f.ArMany
+    };
+
+    /// <summary>
+    /// The plural forms of one countable noun. "{0}" marks where the number goes;
+    /// the Arabic singular and dual carry the count in the word itself, so they
+    /// leave the numeral out.
+    /// </summary>
+    private sealed record PluralForms(
+        string One, string Other,
+        string ArOne, string ArTwo, string ArFew, string ArMany);
+
+    private static readonly Dictionary<string, PluralForms> Plurals = new(StringComparer.Ordinal)
+    {
+        ["hike"] = new(
+            One: "{0} hike", Other: "{0} hikes",
+            ArOne: "رحلة واحدة",
+            ArTwo: "رحلتان",
+            ArFew: "{0} رحلات",
+            ArMany: "{0} رحلة"),
+        ["post"] = new(
+            One: "{0} post", Other: "{0} posts",
+            ArOne: "منشور واحد",
+            ArTwo: "منشوران",
+            ArFew: "{0} منشورات",
+            ArMany: "{0} منشور")
+    };
+
     private static readonly Dictionary<string, string> Ar = new(StringComparer.Ordinal)
     {
         // ── Nav & footer ──────────────────────────────────────────────
@@ -47,13 +104,13 @@ public static class Localizer
             = "شارك رحلاتك، تابِع المتنزهين، واكتشف أماكن جديدة من خلال من زاروها.",
         ["Join the community"] = "انضم إلى المجتمع",
         ["Explore posts"] = "استكشف المنشورات",
-        ["Your following feed is empty."] = "قائمة متابَعاتك فارغة.",
+        ["Your following feed is empty."] = "لا توجد منشورات ممن تتابعهم بعد.",
         ["Find people to follow →"] = "ابحث عن أشخاص لمتابعتهم ←",
         ["No posts yet. Be the first to share something."] = "لا توجد منشورات بعد. كن أول من يشارك.",
         ["Posts"] = "منشورات",
         ["Members"] = "أعضاء",
         ["Create your profile"] = "أنشئ ملفك الشخصي",
-        ["Who to follow"] = "أشخاص لمتابعتهم",
+        ["Who to follow"] = "اقتراحات للمتابعة",
         ["Follow"] = "متابعة",
         ["Explore by region"] = "استكشف حسب المنطقة",
 
@@ -75,7 +132,7 @@ public static class Localizer
         ["No comments yet."] = "لا توجد تعليقات بعد.",
 
         // ── Profile ───────────────────────────────────────────────────
-        ["Edit profile"] = "تعديل الملف",
+        ["Edit profile"] = "تعديل الملف الشخصي",
         ["Followers"] = "متابِعون",
         ["Joined"] = "انضم في",
         ["You haven't posted anything yet."] = "لم تنشر أي شيء بعد.",
@@ -100,11 +157,11 @@ public static class Localizer
         ["Tell the community about yourself…"] = "عرّف المجتمع بنفسك…",
         ["Location"] = "الموقع",
         ["e.g. Amman"] = "مثال: عمّان",
-        ["Profile photo"] = "صورة الملف",
+        ["Profile photo"] = "الصورة الشخصية",
         ["Cover photo"] = "صورة الغلاف",
-        ["View profile"] = "عرض الملف",
+        ["View profile"] = "عرض الملف الشخصي",
         ["Save changes"] = "حفظ التغييرات",
-        ["Profile updated."] = "تم تحديث الملف.",
+        ["Profile updated."] = "تم تحديث الملف الشخصي.",
 
         // ── Login ─────────────────────────────────────────────────────
         ["Welcome back"] = "مرحبًا بعودتك",
@@ -127,7 +184,7 @@ public static class Localizer
         ["Person"] = "شخص",
         ["Group"] = "مجموعة",
         ["A personal account to share your own trips."] = "حساب شخصي لمشاركة رحلاتك.",
-        ["A hiking group or company that runs trips."] = "مجموعة أو شركة تنظّم رحلات هايكنج.",
+        ["A hiking group or company that runs trips."] = "مجموعة أو شركة تنظّم رحلات مشي.",
         ["Instagram page"] = "صفحة إنستغرام",
         ["WhatsApp number"] = "رقم واتساب",
         ["Reviews"] = "التقييمات",
@@ -195,24 +252,24 @@ public static class Localizer
         ["Other"] = "أخرى",
 
         // ── Main page ─────────────────────────────────────────────────
-        ["Popular regions"] = "مناطق شائعة",
+        ["Popular regions"] = "المناطق الأكثر شعبية",
         ["Discover Jordan, one trip at a time"] = "اكتشف الأردن، رحلة تلو الأخرى",
         ["Go to the feed"] = "اذهب إلى المنشورات",
         ["Share a hike"] = "شارك رحلة",
         ["Top hikers"] = "أفضل المتنزهين",
-        ["See full leaderboard"] = "عرض كل المتصدرين",
+        ["See full leaderboard"] = "عرض الترتيب الكامل",
         ["Ready to share your next hike?"] = "جاهز لمشاركة رحلتك القادمة؟",
-        ["Explore Jordan, together."] = "استكشف الأردن، معًا.",
-        ["How it works"] = "كيف يعمل",
+        ["Explore Jordan, together."] = "لنستكشف الأردن معًا.",
+        ["How it works"] = "كيف يعمل الموقع",
         ["Share your hikes"] = "شارك رحلاتك",
         ["Post trip reports, photos, and stats — distance, elevation and time — from every adventure."]
             = "انشر تقارير الرحلات والصور والإحصائيات — المسافة والارتفاع والوقت — من كل مغامرة.",
         ["Follow the community"] = "تابِع المجتمع",
         ["Connect with hikers and groups, and discover new places through the people who've been there."]
             = "تواصل مع المتنزهين والمجموعات، واكتشف أماكن جديدة من خلال من زاروها.",
-        ["Earn badges & rank up"] = "اجمع الشارات وتصدّر",
+        ["Earn badges & rank up"] = "اجمع الشارات وارتقِ في الترتيب",
         ["Collect a badge for every place you visit and climb the community distance leaderboard."]
-            = "اجمع شارة لكل مكان تزوره وتسلّق قائمة المتصدرين بالمسافة.",
+            = "احصل على شارة لكل مكان تزوره وتقدّم في ترتيب المجتمع حسب المسافة.",
         ["Browse all"] = "تصفّح الكل",
         ["posts"] = "منشور",
 
@@ -224,22 +281,26 @@ public static class Localizer
         ["time"] = "الوقت",
         ["Hikes"] = "رحلات",
         ["km total"] = "كم إجمالي",
-        ["m climbed"] = "م تسلّق",
+        ["m climbed"] = "م صعود",
         ["places"] = "أماكن",
         ["kudos"] = "إعجابات",
         ["Leaderboard"] = "المتصدرون",
         ["Top hikers by distance logged."] = "أكثر المتنزهين مسافةً مسجّلة.",
         ["This month"] = "هذا الشهر",
         ["All time"] = "كل الأوقات",
-        ["hikes"] = "رحلات",
         ["m"] = "م",
+        ["Leaderboard period"] = "فترة الترتيب",
+        ["The most active hikers in Jordan this month — distance, hikes and elevation."]
+            = "أكثر المتنزهين نشاطًا في الأردن هذا الشهر — المسافة والرحلات والارتفاع.",
+        ["Jordan’s most active hikers of all time — distance, hikes and elevation."]
+            = "أكثر المتنزهين نشاطًا في الأردن على مر الزمن — المسافة والرحلات والارتفاع.",
         ["No logged hikes yet. Add distance to your posts to appear here."] = "لا توجد رحلات مسجّلة بعد. أضف المسافة إلى منشوراتك لتظهر هنا.",
 
         // ── Discovery & onboarding ────────────────────────────────────
         ["Trending regions"] = "المناطق الرائجة",
         ["See the leaderboard"] = "عرض المتصدرين",
         ["Get started"] = "لنبدأ",
-        ["done"] = "منجز",
+        ["done"] = "تم",
         ["Dismiss"] = "إخفاء",
         ["Add a profile photo"] = "أضف صورة شخصية",
         ["Write a short bio"] = "اكتب نبذة قصيرة",
@@ -259,5 +320,41 @@ public static class Localizer
         // ── Shared ────────────────────────────────────────────────────
         ["Back to feed"] = "العودة إلى الرئيسية",
         ["Something went wrong"] = "حدث خطأ ما",
+
+        // ── Home page ─────────────────────────────────────────────────
+        ["From the oak hills of Ajloun to the red sands of Wadi Rum — share your trips, follow other hikers, and discover the trails through the people who've walked them."] =
+            "من تلال البلوط في عجلون إلى رمال وادي رم الحمراء — شارك رحلاتك، وتابع المتنزهين، واكتشف المسارات من خلال من ساروا فيها.",
+        ["Community stats"] = "إحصائيات المجتمع",
+        ["km of Jordan Trail"] = "كم من درب الأردن",
+        ["Where to hike"] = "وجهات المشي",
+        ["Jordan's iconic landscapes"] = "أشهر المناظر الطبيعية في الأردن",
+        ["Sandstone mesas & red dunes"] = "جبال الحجر الرملي والكثبان الحمراء",
+        ["Rose-red city & the Monastery trail"] = "المدينة الوردية ومسار الدير",
+        ["Canyon trails down to Feynan"] = "مسارات الأودية نزولًا إلى فينان",
+        ["Wading through towering siqs"] = "الخوض في المياه بين المنحدرات الشاهقة",
+        ["Oak forests & castle ridges"] = "غابات البلوط وتلال القلعة",
+        ["Trails at the lowest point on earth"] = "مسارات عند أخفض نقطة على الأرض",
+        ["Be the first to post"] = "كن أول من ينشر",
+        ["North to south"] = "من الشمال إلى الجنوب",
+        ["Walk the Jordan Trail"] = "امشِ على درب الأردن",
+        ["About 675 km from Um Qais to the Red Sea in Aqaba — through olive hills, Crusader castles, deep canyons and open desert."] =
+            "نحو 675 كم من أم قيس إلى البحر الأحمر في العقبة — عبر تلال الزيتون والقلاع الصليبية والأودية العميقة والصحراء المفتوحة.",
+        ["Um Qais"] = "أم قيس",
+        ["Madaba"] = "مادبا",
+        ["Karak"] = "الكرك",
+        ["Your trail journal, shared"] = "دفتر رحلاتك، تشاركه مع الجميع",
+        ["Before you go"] = "قبل أن تنطلق",
+        ["Hike smart in Jordan"] = "امشِ بذكاء في الأردن",
+        ["Pick your season"] = "اختر موسمك",
+        ["Spring and autumn are ideal. Summer days in the desert and the Jordan Valley get dangerously hot — start at dawn."] =
+            "الربيع والخريف هما الأفضل. أيام الصيف في الصحراء ووادي الأردن حارة بشكل خطير — انطلق مع الفجر.",
+        ["Carry more water"] = "احمل ماءً أكثر",
+        ["Plan for at least 3 litres per person per day, more in Wadi Rum and the south. Springs are rare and unreliable."] =
+            "خطط لثلاثة لترات على الأقل للشخص يوميًا، وأكثر في وادي رم والجنوب. الينابيع نادرة ولا يُعتمد عليها.",
+        ["Respect the wadis"] = "احترم الأودية",
+        ["Flash floods can hit canyons even when the sky above is clear. Skip water trails when rain is forecast upstream."] =
+            "قد تضرب السيول الأودية حتى لو كانت السماء صافية فوقك. تجنّب المسارات المائية عند توقع أمطار في أعلى الوادي.",
+        ["Your next trail is waiting."] = "مسارك القادم بانتظارك.",
+        ["See where the community hiked this week and plan your own route."] = "شاهد أين مشى المجتمع هذا الأسبوع وخطط لمسارك.",
     };
 }

@@ -4,124 +4,303 @@
     ViewData["Title"] = "Home";
     ViewData["Description"] = "HikeJordan — the community for Jordan's outdoor explorers. Share trips, follow hikers, log your hikes.";
     var isAuth = User.Identity?.IsAuthenticated == true;
+
+    var destinations = new[]
+    {
+        new { Region = "Wadi Rum",   Tag = "Sandstone mesas & red dunes",          Art = "rum" },
+        new { Region = "Petra",      Tag = "Rose-red city & the Monastery trail",  Art = "petra" },
+        new { Region = "Dana",       Tag = "Canyon trails down to Feynan",         Art = "dana" },
+        new { Region = "Wadi Mujib", Tag = "Wading through towering siqs",         Art = "mujib" },
+        new { Region = "Ajloun",     Tag = "Oak forests & castle ridges",          Art = "ajloun" },
+        new { Region = "Dead Sea",   Tag = "Trails at the lowest point on earth",  Art = "deadsea" },
+    };
+    var trailStops = new[] { "Um Qais", "Ajloun", "Salt", "Madaba", "Karak", "Dana", "Petra", "Wadi Rum", "Aqaba" };
 }
 
-<section class="hero2">
-    <div class="hero2-inner page-shell">
-        <span class="hero2-eyebrow">🏔 @T("Jordan's outdoor community")</span>
-        <h1 class="hero2-title">@T("Explore Jordan, together.")</h1>
-        <p class="hero2-sub">@T("Share your trips, follow other hikers, and discover new places through the people who've been there.")</p>
-        <div class="welcome-actions">
-            @if (isAuth)
-            {
-                <a class="btn primary-action" href="/explore">@T("Go to the feed")</a>
-                <a class="btn hero2-ghost" href="/compose">@T("Share a hike")</a>
-            }
-            else
-            {
-                <a class="btn primary-action" href="/Register">@T("Join the community")</a>
-                <a class="btn hero2-ghost" href="/explore">@T("Explore posts")</a>
-            }
-        </div>
-    </div>
-    <svg class="hero2-mountains" viewBox="0 0 1440 140" preserveAspectRatio="none" aria-hidden="true">
-        <path fill="rgba(255,255,255,0.06)" d="M0,80 L240,30 L480,92 L720,18 L960,82 L1200,38 L1440,88 L1440,140 L0,140 Z" />
-        <path fill="var(--paper)" d="M0,112 L180,72 L360,112 L540,62 L720,112 L900,70 L1080,112 L1260,76 L1440,110 L1440,140 L0,140 Z" />
-    </svg>
-</section>
+<link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
 
-<section class="page-shell home-stats">
-    <div class="hstat">
-        <span class="hstat-ico">🥾</span>
-        <strong>@Model.PostCount</strong>
-        <span>@T("Hikes")</span>
-    </div>
-    <div class="hstat">
-        <span class="hstat-ico">👥</span>
-        <strong>@Model.MemberCount</strong>
-        <span>@T("Members")</span>
-    </div>
-    <div class="hstat">
-        <span class="hstat-ico">📍</span>
-        <strong>@Model.PlacesCount</strong>
-        <span>@T("places")</span>
-    </div>
-</section>
+<div class="hj">
 
-<section class="page-shell home-section">
-    <h2 class="home-h2 home-h2-center">@T("How it works")</h2>
-    <div class="feature-grid">
-        <div class="feature-card">
-            <span class="feature-ico">📸</span>
-            <h3>@T("Share your hikes")</h3>
-            <p>@T("Post trip reports, photos, and stats — distance, elevation and time — from every adventure.")</p>
-        </div>
-        <div class="feature-card">
-            <span class="feature-ico">🧭</span>
-            <h3>@T("Follow the community")</h3>
-            <p>@T("Connect with hikers and groups, and discover new places through the people who've been there.")</p>
-        </div>
-        <div class="feature-card">
-            <span class="feature-ico">🏅</span>
-            <h3>@T("Earn badges & rank up")</h3>
-            <p>@T("Collect a badge for every place you visit and climb the community distance leaderboard.")</p>
-        </div>
-    </div>
-</section>
+    @* ── Hero: Wadi Rum at dusk ─────────────────────────────── *@
+    <section class="hj-hero">
+        <svg class="hj-hero-art" viewBox="0 0 1440 620" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+            <defs>
+                <linearGradient id="hjSky" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#1d1830" />
+                    <stop offset="0.38" stop-color="#5b2a4a" />
+                    <stop offset="0.68" stop-color="#c4553b" />
+                    <stop offset="1" stop-color="#f0a45a" />
+                </linearGradient>
+                <radialGradient id="hjSun" cx="0.5" cy="0.5" r="0.5">
+                    <stop offset="0" stop-color="#ffe2a8" />
+                    <stop offset="0.55" stop-color="#ffc46b" />
+                    <stop offset="1" stop-color="#ffc46b" stop-opacity="0" />
+                </radialGradient>
+            </defs>
+            <rect width="1440" height="620" fill="url(#hjSky)" />
+            <g fill="#fff" class="hj-stars">
+                <circle cx="120" cy="60" r="1.4" /><circle cx="260" cy="120" r="1" /><circle cx="410" cy="40" r="1.6" />
+                <circle cx="560" cy="95" r="1" /><circle cx="700" cy="30" r="1.3" /><circle cx="880" cy="70" r="1" />
+                <circle cx="1010" cy="35" r="1.5" /><circle cx="1150" cy="110" r="1" /><circle cx="1300" cy="55" r="1.4" />
+                <circle cx="1390" cy="140" r="1" /><circle cx="60" cy="170" r="1" /><circle cx="790" cy="150" r="0.9" />
+            </g>
+            <circle cx="1060" cy="380" r="150" fill="url(#hjSun)" opacity="0.9" />
+            <circle cx="1060" cy="380" r="54" fill="#ffd99a" />
+            @* far mesas *@
+            <path fill="#8a3b3f" opacity="0.75" d="M0,430 L60,430 Q80,370 120,365 L250,362 Q285,366 300,420 L380,425 Q395,388 430,384 L520,382 Q548,386 560,430 L700,432 Q720,350 770,344 L900,342 Q940,348 955,420 L1080,428 Q1100,392 1140,388 L1250,386 Q1290,392 1305,430 L1440,432 L1440,620 L0,620 Z" />
+            @* near mesas *@
+            <path fill="#5e2634" d="M0,500 L90,498 Q110,420 160,410 L330,404 Q372,412 390,488 L520,494 Q540,452 580,446 L640,446 Q668,452 680,500 L860,506 Q880,430 930,420 L1110,414 Q1160,424 1178,500 L1300,504 Q1318,470 1352,466 L1440,466 L1440,620 L0,620 Z" />
+            @* dunes *@
+            <path class="hj-dune" d="M0,560 C220,520 380,590 620,556 C860,522 1040,592 1260,550 C1340,536 1400,544 1440,550 L1440,620 L0,620 Z" />
+            @* hiker on the ridge *@
+            <g transform="translate(1000 416)" fill="#3b1724">
+                <circle cx="0" cy="-34" r="5" />
+                <path d="M-4,-28 L5,-28 L7,-10 L11,4 L7,5 L2,-8 L-2,5 L-6,4 L-3,-10 Z" />
+                <path d="M-5,-27 L-11,-24 L-11,-12 L-5,-14 Z" />
+                <path d="M7,-24 L15,-12 L16,6" stroke="#3b1724" stroke-width="1.6" fill="none" />
+            </g>
+        </svg>
 
-@if (Model.PopularRegions.Count > 0)
-{
-    <section class="page-shell home-section">
-        <div class="home-section-head">
-            <h2 class="home-h2">@T("Popular regions")</h2>
-            <a class="map-link-btn" href="/explore">@T("Browse all") →</a>
+        <div class="page-shell hj-hero-inner">
+            <span class="hj-eyebrow">@T("Jordan's outdoor community")</span>
+            <h1 class="hj-title">@T("Explore Jordan, together.")</h1>
+            <p class="hj-sub">@T("From the oak hills of Ajloun to the red sands of Wadi Rum — share your trips, follow other hikers, and discover the trails through the people who've walked them.")</p>
+            <div class="hj-actions">
+                @if (isAuth)
+                {
+                    <a class="hj-btn hj-btn-sun" href="/explore">@T("Go to the feed")</a>
+                    <a class="hj-btn hj-btn-glass" href="/compose">@T("Share a hike")</a>
+                }
+                else
+                {
+                    <a class="hj-btn hj-btn-sun" href="/Register">@T("Join the community")</a>
+                    <a class="hj-btn hj-btn-glass" href="/explore">@T("Explore posts")</a>
+                }
+            </div>
         </div>
-        <div class="region-card-grid">
-            @foreach (var r in Model.PopularRegions)
+    </section>
+
+    @* ── Stats ───────────────────────────────────────────────── *@
+    <section class="page-shell hj-stats" aria-label="@T("Community stats")">
+        <div class="hj-stat">
+            <strong>@Model.PostCount</strong>
+            <span>@T("Hikes")</span>
+        </div>
+        <div class="hj-stat">
+            <strong>@Model.MemberCount</strong>
+            <span>@T("Members")</span>
+        </div>
+        <div class="hj-stat">
+            <strong>@Model.PlacesCount</strong>
+            <span>@T("places")</span>
+        </div>
+        <div class="hj-stat">
+            <strong>675</strong>
+            <span>@T("km of Jordan Trail")</span>
+        </div>
+    </section>
+
+    @* ── Destinations ────────────────────────────────────────── *@
+    <section class="page-shell hj-section">
+        <div class="hj-head">
+            <div>
+                <span class="hj-kicker">@T("Where to hike")</span>
+                <h2 class="hj-h2">@T("Jordan's iconic landscapes")</h2>
+            </div>
+            <a class="hj-link" href="/explore">@T("Browse all") <span class="hj-arrow">→</span></a>
+        </div>
+        <div class="hj-dest-grid">
+            @foreach (var d in destinations)
             {
-                <a class="region-card" href="/explore?region=@Uri.EscapeDataString(r.Region)">
-                    <span class="region-card-emoji">@Community.RegionEmoji(r.Region)</span>
-                    <strong>@T(r.Region)</strong>
-                    <span class="region-card-count">@r.Count @T("posts")</span>
+                Model.RegionCounts.TryGetValue(d.Region, out var count);
+                <a class="hj-dest hj-dest-@d.Art" href="/explore?region=@Uri.EscapeDataString(d.Region)">
+                    <svg class="hj-dest-art" viewBox="0 0 400 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+                        @switch (d.Art)
+                        {
+                            case "rum":
+                                <circle cx="300" cy="80" r="28" fill="#ffd99a" opacity=".9" />
+                                <path fill="#a8483a" d="M0,150 L40,150 Q52,100 80,96 L170,94 Q190,98 200,148 L250,150 Q262,118 290,114 L350,113 Q372,118 380,150 L400,150 L400,220 L0,220 Z" />
+                                <path fill="#e9a463" d="M0,190 C90,168 170,206 260,186 C320,172 370,184 400,180 L400,220 L0,220 Z" />
+                                break;
+                            case "petra":
+                                <path fill="#9e4a3c" d="M0,220 L0,30 L130,20 L130,220 Z M270,220 L270,24 L400,34 L400,220 Z" />
+                                <g fill="#d98a6a">
+                                    <rect x="150" y="70" width="100" height="150" />
+                                    <path d="M144,72 L200,40 L256,72 Z" />
+                                </g>
+                                <g fill="#9e4a3c">
+                                    <rect x="160" y="96" width="8" height="124" /><rect x="182" y="96" width="8" height="124" />
+                                    <rect x="210" y="96" width="8" height="124" /><rect x="232" y="96" width="8" height="124" />
+                                    <rect x="192" y="150" width="16" height="70" />
+                                </g>
+                                break;
+                            case "dana":
+                                <path fill="#8c6a43" d="M0,60 L90,70 L140,120 L170,220 L0,220 Z" />
+                                <path fill="#6e5233" d="M400,50 L300,74 L250,130 L220,220 L400,220 Z" />
+                                <path fill="#b98e5c" d="M140,220 Q200,150 260,220 Z" />
+                                <path d="M150,220 Q190,170 200,140 Q210,170 250,220" stroke="#f4e7d1" stroke-width="2" stroke-dasharray="4 6" fill="none" opacity=".8" />
+                                break;
+                            case "mujib":
+                                <path fill="#7a3b2c" d="M0,0 L120,0 Q100,90 140,220 L0,220 Z" />
+                                <path fill="#5c2b20" d="M400,0 L280,0 Q300,100 260,220 L400,220 Z" />
+                                <path fill="#3d8f97" d="M130,190 Q200,176 270,190 L280,220 L120,220 Z" />
+                                <path d="M150,200 Q170,194 190,200 T230,200 T262,200" stroke="#bfe9ec" stroke-width="2" fill="none" />
+                                break;
+                            case "ajloun":
+                                <path fill="#4d5a2c" d="M0,170 C80,120 160,150 220,124 C290,96 350,130 400,120 L400,220 L0,220 Z" />
+                                <g fill="#6b7a3a">
+                                    <ellipse cx="60" cy="170" rx="34" ry="28" /><ellipse cx="120" cy="182" rx="30" ry="24" />
+                                    <ellipse cx="330" cy="176" rx="38" ry="30" /><ellipse cx="380" cy="190" rx="28" ry="22" />
+                                </g>
+                                <g fill="#3a4320">
+                                    <rect x="200" y="92" width="44" height="36" /><rect x="196" y="84" width="10" height="10" />
+                                    <rect x="216" y="84" width="10" height="10" /><rect x="236" y="84" width="10" height="10" />
+                                </g>
+                                break;
+                            default:
+                                <path fill="#c6a27a" d="M0,120 C80,96 140,124 210,106 C280,90 340,110 400,100 L400,150 L0,150 Z" />
+                                <rect y="148" width="400" height="72" fill="#4fa3ab" />
+                                <path d="M20,172 H90 M140,188 H240 M280,168 H370" stroke="#e8fbfb" stroke-width="3" stroke-linecap="round" opacity=".7" />
+                                break;
+                        }
+                    </svg>
+                    <div class="hj-dest-body">
+                        <strong>@T(d.Region)</strong>
+                        <span class="hj-dest-tag">@T(d.Tag)</span>
+                        <span class="hj-dest-count">
+                            @if (count > 0) { <text>@TCount("post", count)</text> }
+                            else { <text>@T("Be the first to post")</text> }
+                        </span>
+                    </div>
                 </a>
             }
         </div>
     </section>
-}
 
-@if (Model.TopHikers.Count > 0)
-{
-    <section class="page-shell home-section">
-        <div class="home-section-head">
-            <h2 class="home-h2">🏆 @T("Top hikers")</h2>
-            <a class="map-link-btn" href="/leaderboard">@T("See full leaderboard") →</a>
+    @* ── Jordan Trail ribbon ─────────────────────────────────── *@
+    <section class="hj-trail">
+        <div class="page-shell">
+            <span class="hj-kicker hj-kicker-light">@T("North to south")</span>
+            <h2 class="hj-h2 hj-h2-light">@T("Walk the Jordan Trail")</h2>
+            <p class="hj-trail-sub">@T("About 675 km from Um Qais to the Red Sea in Aqaba — through olive hills, Crusader castles, deep canyons and open desert.")</p>
+            <ol class="hj-route">
+                @foreach (var s in trailStops)
+                {
+                    <li>
+                        <a href="/explore?region=@Uri.EscapeDataString(s)">
+                            <span class="hj-route-dot" aria-hidden="true"></span>
+                            <span class="hj-route-name">@T(s)</span>
+                        </a>
+                    </li>
+                }
+            </ol>
         </div>
-        <ol class="leaderboard">
-            @{ var rank = 0; }
-            @foreach (var h in Model.TopHikers)
-            {
-                rank++;
-                var medal = rank switch { 1 => "🥇", 2 => "🥈", 3 => "🥉", _ => rank.ToString() };
-                <li class="lb-row lb-top">
-                    <span class="lb-rank">@medal</span>
-                    <a class="lb-user" href="/u/@h.User.Username">
-                        <span class="lb-avatar">
-                            @if (!string.IsNullOrEmpty(h.User.AvatarUrl))
-                            {
-                                <img src="@h.User.AvatarUrl" alt="@h.User.Name" />
-                            }
-                            else
-                            {
-                                <span class="avatar-fallback">@Community.Initials(h.User.Name)</span>
-                            }
-                        </span>
-                        <span class="lb-meta"><strong>@h.User.Name</strong></span>
-                    </a>
-                    <span class="lb-distance"><strong>@h.Distance.ToString("0.#")</strong> @T("km")</span>
-                </li>
-            }
-        </ol>
     </section>
-}
 
-<div style="height:56px"></div>
+    @* ── How it works ────────────────────────────────────────── *@
+    <section class="page-shell hj-section">
+        <div class="hj-head hj-head-center">
+            <div>
+                <span class="hj-kicker">@T("How it works")</span>
+                <h2 class="hj-h2">@T("Your trail journal, shared")</h2>
+            </div>
+        </div>
+        <div class="hj-steps">
+            <div class="hj-step">
+                <span class="hj-step-num">01</span>
+                <h3>@T("Share your hikes")</h3>
+                <p>@T("Post trip reports, photos, and stats — distance, elevation and time — from every adventure.")</p>
+            </div>
+            <div class="hj-step">
+                <span class="hj-step-num">02</span>
+                <h3>@T("Follow the community")</h3>
+                <p>@T("Connect with hikers and groups, and discover new places through the people who've been there.")</p>
+            </div>
+            <div class="hj-step">
+                <span class="hj-step-num">03</span>
+                <h3>@T("Earn badges & rank up")</h3>
+                <p>@T("Collect a badge for every place you visit and climb the community distance leaderboard.")</p>
+            </div>
+        </div>
+    </section>
+
+    @* ── Top hikers ──────────────────────────────────────────── *@
+    @if (Model.TopHikers.Count > 0)
+    {
+        <section class="page-shell hj-section">
+            <div class="hj-head">
+                <div>
+                    <span class="hj-kicker">@T("Leaderboard")</span>
+                    <h2 class="hj-h2">@T("Top hikers")</h2>
+                </div>
+                <a class="hj-link" href="/leaderboard">@T("See full leaderboard") <span class="hj-arrow">→</span></a>
+            </div>
+            <ol class="hj-podium">
+                @{ var rank = 0; }
+                @foreach (var h in Model.TopHikers)
+                {
+                    rank++;
+                    <li class="hj-podium-item hj-rank-@rank">
+                        <a href="/u/@h.User.Username">
+                            <span class="hj-podium-rank">@rank</span>
+                            <span class="hj-podium-avatar"><partial name="_Avatar" model="h.User" /></span>
+                            <strong>@h.User.Name</strong>
+                            <span class="hj-podium-km"><b>@h.Distance.ToString("0.#")</b> @T("km")</span>
+                        </a>
+                    </li>
+                }
+            </ol>
+        </section>
+    }
+
+    @* ── Hike smart ──────────────────────────────────────────── *@
+    <section class="page-shell hj-section">
+        <div class="hj-head">
+            <div>
+                <span class="hj-kicker">@T("Before you go")</span>
+                <h2 class="hj-h2">@T("Hike smart in Jordan")</h2>
+            </div>
+        </div>
+        <div class="hj-tips">
+            <div class="hj-tip">
+                <span class="hj-tip-ico" aria-hidden="true">☀️</span>
+                <h3>@T("Pick your season")</h3>
+                <p>@T("Spring and autumn are ideal. Summer days in the desert and the Jordan Valley get dangerously hot — start at dawn.")</p>
+            </div>
+            <div class="hj-tip">
+                <span class="hj-tip-ico" aria-hidden="true">💧</span>
+                <h3>@T("Carry more water")</h3>
+                <p>@T("Plan for at least 3 litres per person per day, more in Wadi Rum and the south. Springs are rare and unreliable.")</p>
+            </div>
+            <div class="hj-tip">
+                <span class="hj-tip-ico" aria-hidden="true">⛈️</span>
+                <h3>@T("Respect the wadis")</h3>
+                <p>@T("Flash floods can hit canyons even when the sky above is clear. Skip water trails when rain is forecast upstream.")</p>
+            </div>
+        </div>
+    </section>
+
+    @* ── Closing CTA ─────────────────────────────────────────── *@
+    <section class="page-shell hj-section">
+        <div class="hj-cta">
+            <svg class="hj-cta-art" viewBox="0 0 1200 200" preserveAspectRatio="none" aria-hidden="true">
+                <path fill="rgba(255,255,255,.08)" d="M0,140 L120,138 Q140,90 180,86 L320,84 Q350,90 362,136 L600,140 Q620,100 660,96 L780,94 Q812,100 824,138 L1200,140 L1200,200 L0,200 Z" />
+                <path fill="rgba(0,0,0,.14)" d="M0,170 C200,150 380,190 600,168 C820,146 1000,186 1200,166 L1200,200 L0,200 Z" />
+            </svg>
+            <div class="hj-cta-inner">
+                <h2>@T("Your next trail is waiting.")</h2>
+                <p>@T("See where the community hiked this week and plan your own route.")</p>
+                @if (isAuth)
+                {
+                    <a class="hj-btn hj-btn-sun" href="/compose">@T("Share a hike")</a>
+                }
+                else
+                {
+                    <a class="hj-btn hj-btn-sun" href="/Register">@T("Join the community")</a>
+                }
+            </div>
+        </div>
+    </section>
+
+    <div style="height:56px"></div>
+</div>
