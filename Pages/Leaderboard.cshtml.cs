@@ -6,15 +6,32 @@ namespace HikeJordanDotNet.Pages;
 
 public class LeaderboardModel(HikeJordanDbContext db) : PageModel
 {
+    /// <summary>The "This month" chip: a rolling 30-day window, not a calendar month.</summary>
+    public const string PeriodMonth = "month";
+
+    /// <summary>The "All time" chip: every logged hike, with no date cut-off.</summary>
+    public const string PeriodAll = "all";
+
+    /// <summary>
+    /// The period used when ?period is missing or unrecognised. Defaults to the month
+    /// window so the page opens on a ranking that still moves, rather than an all-time
+    /// list that barely changes once the top spots are taken.
+    /// </summary>
+    public const string DefaultPeriod = PeriodMonth;
+
+    /// <summary>
+    /// One ranked hiker. <c>Elevation</c> sums an optional per-post field, so 0 means
+    /// nobody entered elevation on those hikes — the view hides it rather than showing "0 m".
+    /// </summary>
     public record Row(AppUser User, decimal Distance, int Hikes, int Elevation);
 
     public IReadOnlyList<Row> Rows { get; private set; } = [];
-    public string Period { get; private set; } = "month";
+    public string Period { get; private set; } = DefaultPeriod;
 
     public async Task OnGetAsync(string? period)
     {
-        Period = period == "all" ? "all" : "month";
-        var since = Period == "month" ? DateTime.UtcNow.AddDays(-30) : DateTime.MinValue;
+        Period = period == PeriodAll ? PeriodAll : DefaultPeriod;
+        var since = Period == PeriodMonth ? DateTime.UtcNow.AddDays(-30) : DateTime.MinValue;
 
         var agg = await db.Posts
             .Where(p => !p.IsHidden && p.DistanceKm != null && p.CreatedAtUtc >= since)

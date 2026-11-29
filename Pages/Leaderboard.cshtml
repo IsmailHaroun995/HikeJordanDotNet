@@ -1,17 +1,26 @@
 @page "/leaderboard"
 @model LeaderboardModel
 @{
+    var isMonth = Model.Period == LeaderboardModel.PeriodMonth;
     ViewData["Title"] = T("Leaderboard");
+    ViewData["Description"] = isMonth
+        ? T("The most active hikers in Jordan this month — distance, hikes and elevation.")
+        : T("Jordan’s most active hikers of all time — distance, hikes and elevation.");
 }
 
 <div class="explore-header">
     <div class="page-shell">
         <h1>🏆 @T("Leaderboard")</h1>
         <p class="lb-sub">@T("Top hikers by distance logged.")</p>
-        <div class="region-chips explore-chips">
-            <a class="region-chip @(Model.Period == "month" ? "active" : "")" href="/leaderboard?period=month">@T("This month")</a>
-            <a class="region-chip @(Model.Period == "all" ? "active" : "")" href="/leaderboard?period=all">@T("All time")</a>
-        </div>
+        @* The month window is the default, so it is pre-selected when no ?period is given. *@
+        <nav class="region-chips explore-chips" aria-label="@T("Leaderboard period")">
+            <a class="region-chip @(isMonth ? "active" : "")"
+               aria-current="@(isMonth ? "page" : null)"
+               href="/leaderboard?period=@LeaderboardModel.PeriodMonth">@T("This month")</a>
+            <a class="region-chip @(isMonth ? "" : "active")"
+               aria-current="@(isMonth ? null : "page")"
+               href="/leaderboard?period=@LeaderboardModel.PeriodAll">@T("All time")</a>
+        </nav>
     </div>
 </div>
 
@@ -29,22 +38,19 @@
                 {
                     rank++;
                     var medal = rank switch { 1 => "🥇", 2 => "🥈", 3 => "🥉", _ => rank.ToString() };
+                    // Elevation is optional on a post, so a 0 total means it was never logged — leave it out.
+                    var stats = TCount("hike", row.Hikes);
+                    if (row.Elevation > 0)
+                    {
+                        stats += $" · {row.Elevation} {T("m")}";
+                    }
                     <li class="lb-row @(rank <= 3 ? "lb-top" : "")">
                         <span class="lb-rank">@medal</span>
                         <a class="lb-user" href="/u/@row.User.Username">
-                            <span class="lb-avatar">
-                                @if (!string.IsNullOrEmpty(row.User.AvatarUrl))
-                                {
-                                    <img src="@row.User.AvatarUrl" alt="@row.User.Name" />
-                                }
-                                else
-                                {
-                                    <span class="avatar-fallback">@Community.Initials(row.User.Name)</span>
-                                }
-                            </span>
+                            <span class="lb-avatar"><partial name="_Avatar" model="row.User" /></span>
                             <span class="lb-meta">
                                 <strong>@row.User.Name</strong>
-                                <span>@row.Hikes @T("hikes") · @row.Elevation @T("m")</span>
+                                <span>@stats</span>
                             </span>
                         </a>
                         <span class="lb-distance"><strong>@row.Distance.ToString("0.#")</strong> @T("km")</span>

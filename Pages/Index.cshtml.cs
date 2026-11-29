@@ -14,6 +14,7 @@ public class IndexModel(HikeJordanDbContext db) : PageModel
     public int PlacesCount { get; private set; }
     public IReadOnlyList<RegionCount> PopularRegions { get; private set; } = [];
     public IReadOnlyList<Hiker> TopHikers { get; private set; } = [];
+    public IReadOnlyDictionary<string, int> RegionCounts { get; private set; } = new Dictionary<string, int>();
 
     public async Task OnGetAsync()
     {
@@ -28,6 +29,11 @@ public class IndexModel(HikeJordanDbContext db) : PageModel
             .Take(8)
             .ToListAsync();
         PopularRegions = regions.Select(r => new RegionCount(r.Region, r.Count)).ToList();
+        RegionCounts = await db.Posts
+            .Where(p => !p.IsHidden && p.Region != "")
+            .GroupBy(p => p.Region)
+            .Select(g => new { g.Key, Count = g.Count() })
+            .ToDictionaryAsync(x => x.Key, x => x.Count);
         PlacesCount = await db.Posts.Where(p => !p.IsHidden && p.Region != "").Select(p => p.Region).Distinct().CountAsync();
 
         var top = await db.Posts

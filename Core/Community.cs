@@ -1,3 +1,4 @@
+using System.Globalization;
 using HikeJordanDotNet.Data;
 
 namespace HikeJordanDotNet.Core;
@@ -29,6 +30,29 @@ public static class Community
         return parts.Length == 1
             ? parts[0][..1].ToUpperInvariant()
             : (parts[0][..1] + parts[^1][..1]).ToUpperInvariant();
+    }
+
+    /// <summary>
+    /// The single leading letter of a display name, for the avatar fallback badge.
+    /// Walks text elements rather than chars, so a letter made of a surrogate pair
+    /// or carrying combining marks is never cut in half, and skips leading
+    /// punctuation or emoji ("★ Rami" still gives "R"). One letter keeps Arabic
+    /// names legible — two Arabic initials run together into something unreadable.
+    /// Returns null when the name has no letter or digit to show.
+    /// </summary>
+    public static string? InitialLetter(string? name)
+    {
+        if (string.IsNullOrWhiteSpace(name)) return null;
+
+        var elements = StringInfo.GetTextElementEnumerator(name.Trim());
+        while (elements.MoveNext())
+        {
+            var element = (string)elements.Current;
+            if (char.IsLetterOrDigit(element, 0))
+                return element.ToUpperInvariant();
+        }
+
+        return null;
     }
 
     public static string WhatsAppUrl(string number)
